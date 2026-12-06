@@ -402,7 +402,9 @@
         h('div', { class: 'detail-col' },
           h('section', { class: 'panel', 'aria-labelledby': 'p-overview' },
             h('h2', { class: 'panel-title', id: 'p-overview' }, 'Overview.'),
-            idea.blocks?.length ? h('div', { class: 'prose' }, renderBlocks(idea.blocks)) : h('p', { class: 'muted' }, 'No description yet.')),
+            idea.blocks?.length
+              ? h('div', { class: 'prose' }, renderBlocks(idea.blocks))
+              : h('p', { class: 'muted' }, idea.excerpt || 'No description yet.')),
           h('section', { class: 'panel', 'aria-labelledby': 'p-comments' },
             h('h2', { class: 'panel-title', id: 'p-comments' }, `Comments. ${idea.commentCount ? `(${idea.commentCount})` : ''}`.trim()),
             comments.length
