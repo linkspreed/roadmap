@@ -1,0 +1,30 @@
+{
+ "version": 2,
+ "lastJiraSyncAt": "2026-12-06T17:35:48.620Z",
+ "lastReconcileAt": "2026-12-06T17:35:48.293Z",
+ "missing": "LlmaEEf9YUucb-mHhieP-cBu4NMS3mHG58pDmP2y",
+ "fieldNames": {
+  "assignee": "Assignee",
+  "labels": "Labels",
+  "priority": "Priority",
+  "customfield_12160": "State",
+  "customfield_12163": "Product",
+  "customfield_12154": "Roadmap",
+  "customfield_12153": "Project target",
+  "customfield_12155": "Effort",
+  "customfield_12157": "Idea short description",
+  "customfield_12159": "Project start"
+ },
+ "fieldNamesAt": "2026-12-06T17:35:48.292Z",
+ "contentSig": "a63eca4c37b8cc11",
+ "renderSig": "d60a1cbab1ced474",
+ "ghIndexComplete": true,
+ "ghIndexPage": 2,
+ "labelReady": true,
+ "commentsSince": "2026-12-06T17:35:51.075Z",
+ "reactionCursor": null,
+ "pendingForward": [],
+ "lastChangeAt": "2026-12-06T17:35:52.841Z",
+ "needFullRefetch": false,
+ "lastDeployAt": "2026-12-06T17:35:52.847Z"
+}
