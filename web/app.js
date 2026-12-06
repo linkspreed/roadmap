@@ -78,6 +78,7 @@
     loaded: [],          // per group: { cards: [], page: 0, loading: false }
     filter: 'all',
     query: '',
+    view: 'kanban',
     searchIndex: null,
     animated: false,
     overviewScroll: 0,
@@ -115,6 +116,20 @@
       actionLabel ? h('button', { type: 'button', class: 'btn btn-secondary', onclick: onAction }, actionLabel) : null);
   }
 
+  function fieldValue(c, id) {
+    const field = (c.fields || []).find((f) => f.id === id);
+    return field?.value;
+  }
+
+  function dateRange(c) {
+    const start = fieldValue(c, 'customfield_12159');
+    const end = fieldValue(c, 'customfield_12153') || start;
+    return {
+      start: start?.start || null,
+      end: end?.end || end?.start || null,
+    };
+  }
+
   function card(c, g, index) {
     return h('div', { class: `fade-in${index % 2 ? ' delay' : ''}` },
       h('article', { class: 'card' },
@@ -128,6 +143,90 @@
   }
 
   /* ---------------- Overview ---------------- */
+
+  document.querySelectorAll('[data-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.view = button.dataset.view;
+      document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      renderBoard();
+    });
+  });
+
+  function kanbanCard(c, g) {
+    const range = dateRange(c);
+    return h('article', { class: 'kanban-card' },
+      h('div', { class: 'kanban-card-head' },
+        h('span', { class: 'dot', 'data-tone': g.tone, 'aria-hidden': 'true' }),
+        h('time', { class: 'mono', datetime: range.end || c.updated }, range.end ? fmtDay(range.end) : fmt(c.updated))),
+      h('h3', { class: 'card-title' }, h('a', { class: 'card-link', href: `#/idea/${c.id}`, 'data-id': c.id }, c.title)),
+      c.excerpt ? h('p', { class: 'card-excerpt' }, c.excerpt) : null,
+      h('div', { class: 'card-meta' },
+        reactionSummary(c.reactions, c.reactionTotal),
+        h('span', {}, plural(c.commentCount || 0, 'comment'))));
+  }
+
+  async function loadAllIndices(indices) {
+    for (const gi of indices) {
+      const g = groupOf(gi);
+      const slot = state.loaded[gi];
+      while (slot.page < g.pages) await loadPage(gi);
+    }
+  }
+
+  function timelineView(indices) {
+    const items = indices.flatMap((gi) => state.loaded[gi].cards.map((c) => ({ c, g: groupOf(gi) })))
+      .filter(({ c }) => dateRange(c).end)
+      .sort((a, b) => String(dateRange(a.c).end).localeCompare(String(dateRange(b.c).end)));
+    if (!items.length) return h('div', { class: 'empty' }, h('p', { class: 'label-text' }, 'No dated ideas yet'));
+
+    return h('div', { class: 'timeline' }, items.map(({ c, g }) => {
+      const range = dateRange(c);
+      return h('article', { class: 'timeline-item' },
+        h('time', { class: 'timeline-date mono', datetime: range.end }, fmtDay(range.end)),
+        h('span', { class: 'timeline-marker', 'data-tone': g.tone, 'aria-hidden': 'true' }),
+        h('div', { class: 'timeline-content' },
+          h('span', { class: 'tag' }, g.label),
+          h('h3', { class: 'card-title' }, h('a', { class: 'card-link', href: `#/idea/${c.id}`, 'data-id': c.id }, c.title)),
+          c.excerpt ? h('p', { class: 'card-excerpt' }, c.excerpt) : null));
+    }));
+  }
+
+  function ganttView(indices) {
+    const items = indices.flatMap((gi) => state.loaded[gi].cards.map((c) => ({ c, g: groupOf(gi) })))
+      .filter(({ c }) => dateRange(c).start && dateRange(c).end);
+    if (!items.length) return h('div', { class: 'empty' }, h('p', { class: 'label-text' }, 'No scheduled ideas yet'));
+
+    const dates = items.map(({ c }) => { const r = dateRange(c); return [r.start, r.end]; }).flat().map((d) => new Date(`${d}T00:00:00Z`));
+    let min = new Date(Math.min(...dates));
+    let max = new Date(Math.max(...dates));
+    min = new Date(Date.UTC(min.getUTCFullYear(), min.getUTCMonth(), 1));
+    max = new Date(Date.UTC(max.getUTCFullYear(), max.getUTCMonth() + 1, 0));
+    const months = [];
+    for (const d = new Date(min); d <= max; d.setUTCMonth(d.getUTCMonth() + 1))
+      months.push(new Date(d));
+    if (months.length < 3) {
+      while (months.length < 3) months.push(new Date(Date.UTC(months.at(-1).getUTCFullYear(), months.at(-1).getUTCMonth() + 1, 1)));
+    }
+    const total = (max - min) / 86400000 + 1;
+
+    return h('div', { class: 'gantt' },
+      h('div', { class: 'gantt-head' },
+        h('div', { class: 'gantt-label-head' }, h('span', { class: 'label-text' }, 'Workstream')),
+        h('div', { class: 'gantt-months' }, months.map((m) => h('span', {}, new Intl.DateTimeFormat('en', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(m))))),
+      h('div', { class: 'gantt-body' }, items.map(({ c, g }) => {
+        const range = dateRange(c);
+        const start = new Date(`${range.start}T00:00:00Z`);
+        const end = new Date(`${range.end}T00:00:00Z`);
+        const left = Math.max(0, (start - min) / 86400000 / total * 100);
+        const width = Math.max(2.5, (end - start) / 86400000 / total * 100 + 1);
+        return h('div', { class: 'gantt-row' },
+          h('div', { class: 'gantt-label' },
+            h('span', { class: 'dot', 'data-tone': g.tone, 'aria-hidden': 'true' }),
+            h('a', { href: `#/idea/${c.id}`, 'data-id': c.id }, c.title)),
+          h('div', { class: 'gantt-track' },
+            h('span', { class: 'gantt-bar', 'data-tone': g.tone, style: `left:${left}%;width:${Math.min(width, 100 - left)}%` }, g.label)));
+      })));
+  }
 
   async function loadPage(gi) {
     const slot = state.loaded[gi];
@@ -169,28 +268,27 @@
       return;
     }
 
-    board.replaceChildren(...indices.map((gi) => {
-      const g = groupOf(gi);
-      const slot = state.loaded[gi];
-      const more = slot.page < g.pages
-        ? h('div', { class: 'more' }, h('button', {
-          type: 'button', class: 'btn btn-secondary',
-          onclick: async (e) => {
+    if (state.view === 'kanban') {
+      board.replaceChildren(h('div', { class: 'kanban' }, ...indices.map((gi) => {
+        const g = groupOf(gi);
+        const slot = state.loaded[gi];
+        const more = slot.page < g.pages
+          ? h('button', { type: 'button', class: 'kanban-more', onclick: async (e) => {
             e.currentTarget.disabled = true;
-            try { await loadPage(gi); } catch { /* button re-enabled by re-render */ }
-            const y = window.scrollY;
-            await renderBoard();
-            window.scrollTo(0, y);
-          },
-        }, `Show more (${g.count - slot.cards.length})`))
-        : null;
-      return h('section', { class: 'group', 'aria-label': g.label },
-        h('div', { class: 'group-head' },
-          h('h2', { class: 'group-title' }, withPeriod(g.label)),
-          h('span', { class: 'count', 'aria-label': plural(g.count, 'idea') }, g.count)),
-        h('div', { class: 'grid' }, slot.cards.map((c, i) => card(c, g, i))),
-        more);
-    }));
+            try { await loadPage(gi); await renderBoard(); } catch { e.currentTarget.disabled = false; }
+          } }, `Load ${g.count - slot.cards.length} more`)
+          : null;
+        return h('section', { class: 'kanban-column', 'aria-label': g.label },
+          h('div', { class: 'kanban-head' },
+            h('h2', {}, h('span', { class: 'dot', 'data-tone': g.tone, 'data-live': g.live ? 'true' : null, 'aria-hidden': 'true' }), g.label),
+            h('span', { class: 'count', 'aria-label': plural(g.count, 'idea') }, g.count)),
+          h('div', { class: 'kanban-list' }, slot.cards.map((c) => kanbanCard(c, g))),
+          more);
+      })));
+    } else {
+      await loadAllIndices(indices);
+      board.replaceChildren(state.view === 'timeline' ? timelineView(indices) : ganttView(indices));
+    }
     reveal(board);
     state.animated = true;
   }

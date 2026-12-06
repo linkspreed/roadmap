@@ -86,6 +86,7 @@ export async function buildSite({ root, outDir, config, records, fieldDefs, fiel
         title: r.title,
         excerpt: r.excerpt,
         updated: r.updated,
+        fields: r.fields ?? [],
         reactions: r.reactions,
         reactionTotal: r.reactionTotal,
         commentCount: r.commentCount,

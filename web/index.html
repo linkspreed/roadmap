@@ -51,12 +51,19 @@
         </p>
       </section>
 
-      <section class="controls" aria-label="Filter ideas">
+      <section class="controls" aria-label="Filter and view ideas">
         <div class="field">
           <label class="label-text" for="search">Search</label>
           <input id="search" class="input" type="search" placeholder="Find an idea" autocomplete="off">
         </div>
-        <div class="filters" id="status-filters" role="group" aria-label="Filter by status"></div>
+        <div class="control-tools">
+          <div class="filters" id="status-filters" role="group" aria-label="Filter by status"></div>
+          <div class="view-switcher segmented" id="view-switcher" role="group" aria-label="Roadmap view">
+            <button type="button" data-view="kanban" aria-pressed="true">Kanban</button>
+            <button type="button" data-view="timeline" aria-pressed="false">Timeline</button>
+            <button type="button" data-view="gantt" aria-pressed="false">Gantt</button>
+          </div>
+        </div>
       </section>
 
       <div id="board" class="board" aria-live="polite"></div>
