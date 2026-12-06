@@ -1,0 +1,138 @@
+name: Roadmap
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes (GitHub may delay scheduled runs)
+  workflow_dispatch:
+    inputs:
+      full_sync:
+        description: "Refetch every idea from Jira (and allow large removals)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "scripts/**"
+      - "roadmap.config.json"
+      - "package.json"
+      - ".github/workflows/roadmap.yml"
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  # Forwards a new GitHub comment to Jira immediately (lightweight, no rebuild).
+  # The scheduled sync also forwards comments, so nothing is lost if this job is skipped.
+  # NOTE: 'roadmap' must match "githubLabel" in roadmap.config.json.
+  forward-comment:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'roadmap') &&
+      github.event.issue.user.login == 'github-actions[bot]' &&
+      github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: roadmap-comment-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # The comment text is read by Node from the event file. It is never placed into a shell command.
+      - run: node scripts/forward-comment.mjs
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          ROADMAP_SECRET: ${{ secrets.ROADMAP_SECRET }}
+
+  sync:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write   # push the sync state to the roadmap-store branch
+      issues: write     # create/update the mirrored issues
+    concurrency:
+      group: roadmap-sync
+      cancel-in-progress: false
+    outputs:
+      deploy: ${{ steps.sync.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check out sync state
+        id: store
+        continue-on-error: true   # the branch does not exist before the first run
+        uses: actions/checkout@v5
+        with:
+          ref: roadmap-store
+          path: .store
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install build dependencies (fonts only)
+        run: npm install --no-audit --no-fund --no-package-lock
+
+      - name: Sync Jira and GitHub
+        id: sync
+        run: node scripts/sync.mjs
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          STORE_DIR: .store
+          FULL_SYNC: ${{ inputs.full_sync || false }}
+          FORCE_DEPLOY: ${{ github.event_name != 'schedule' }}
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_JQL: ${{ secrets.JIRA_JQL }}
+          JIRA_REACTIONS_FIELD_ID: ${{ secrets.JIRA_REACTIONS_FIELD_ID }}
+          ROADMAP_SECRET: ${{ secrets.ROADMAP_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Always save progress, even if a sync phase failed.
+      - name: Save sync state
+        if: always() && hashFiles('.store/state.json') != ''
+        working-directory: .store
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -d .git ] || git init -q -b roadmap-store
+          git add -A
+          if git diff --cached --quiet; then echo "No state changes."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Update roadmap state"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:roadmap-store
+
+      - name: Upload site
+        if: always() && steps.sync.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: sync
+    if: always() && needs.sync.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: roadmap-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

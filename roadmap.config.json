@@ -1,0 +1,40 @@
+{
+  "brand": "LINKSPREED",
+  "siteUrl": "https://roadmap.linkspreed.com",
+  "eyebrow": "Public roadmap",
+  "title": "Roadmap.",
+  "intro": "What we are exploring, building and shipping right now. React and comment on GitHub — every comment goes straight to the LINKSPREED product team.",
+  "githubLabel": "roadmap",
+  "hiddenStatuses": ["Archived"],
+  "columns": [
+    { "status": "Delivery", "label": "In progress", "tone": "action", "live": true },
+    { "status": "Ready for delivery", "label": "Up next", "tone": "security" },
+    { "status": "Discovery", "label": "Exploring", "tone": "info" },
+    { "status": "Impact", "label": "Measuring", "tone": "info" },
+    { "status": "Parking lot", "label": "Parked", "tone": "neutral" },
+    { "status": "Done", "label": "Shipped", "tone": "success" },
+    { "status": "Won't do", "label": "Not planned", "tone": "danger" }
+  ],
+  "fields": [
+    { "id": "customfield_12163" },
+    { "id": "customfield_12154" },
+    { "id": "customfield_12160" },
+    { "id": "customfield_12157" },
+    { "id": "customfield_12159" },
+    { "id": "customfield_12153" },
+    { "id": "customfield_12155" },
+    { "id": "priority" },
+    { "id": "labels" },
+    { "id": "assignee" }
+  ],
+  "limits": {
+    "runMinutes": 20,
+    "pageSize": 24,
+    "commentsPerIdea": 50,
+    "fullSyncHours": 24,
+    "githubWritesPerRun": 150,
+    "githubReactionPagesPerRun": 20,
+    "commentRefreshesPerRun": 50,
+    "jiraWritesPerRun": 400
+  }
+}

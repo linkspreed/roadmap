@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Theme script must run before any stylesheet to avoid a light flash. -->
+  <script>
+    (function () {
+      try {
+        var g = localStorage.getItem('theme');
+        var s = matchMedia('(prefers-color-scheme: dark)').matches;
+        if (g === 'dark' || ((!g || g === 'system') && s))
+          document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <title>{{TITLE}} {{BRAND}}</title>
+  <meta name="description" content="{{INTRO}}">
+  <link rel="canonical" href="{{SITE_URL}}">
+  <meta property="og:title" content="{{TITLE}} {{BRAND}}">
+  <meta property="og:description" content="{{INTRO}}">
+  <meta property="og:url" content="{{SITE_URL}}">
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <div class="header-bar">
+      <a class="wordmark" href="#/">{{BRAND}}</a>
+      <div class="segmented" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-theme-choice="system" aria-pressed="false">System</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div id="view-overview">
+      <section class="hero fade-in">
+        <p class="eyebrow">{{EYEBROW}}</p>
+        <h1 class="display">{{TITLE}}</h1>
+        <p class="lead">{{INTRO}}</p>
+        <p class="pill pill-status">
+          <span class="dot" data-tone="success" data-live="true" aria-hidden="true"></span>
+          <span class="label-text">Last update</span>
+          <time class="mono" id="synced-at">—</time>
+        </p>
+      </section>
+
+      <section class="controls" aria-label="Filter ideas">
+        <div class="field">
+          <label class="label-text" for="search">Search</label>
+          <input id="search" class="input" type="search" placeholder="Find an idea" autocomplete="off">
+        </div>
+        <div class="filters" id="status-filters" role="group" aria-label="Filter by status"></div>
+      </section>
+
+      <div id="board" class="board" aria-live="polite"></div>
+    </div>
+
+    <div id="view-detail" hidden></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Reactions and comments happen on GitHub and reach the {{BRAND}} product team directly.</p>
+      <a class="footer-link" href="{{REPO_URL}}">Source code</a>
+    </div>
+  </footer>
+</body>
+</html>
