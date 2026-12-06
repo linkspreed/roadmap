@@ -1,6 +1,6 @@
 {
  "version": 2,
- "lastJiraSyncAt": "2026-12-06T19:11:43.698Z",
+ "lastJiraSyncAt": "2026-12-06T19:20:04.428Z",
  "lastReconcileAt": "2026-12-06T17:35:48.293Z",
  "missing": "LlmaEEf9YUucb-mHhieP-cBu4NMS3mHG58pDmP2y",
  "fieldNames": {
@@ -21,10 +21,10 @@
  "ghIndexComplete": true,
  "ghIndexPage": 2,
  "labelReady": true,
- "commentsSince": "2026-12-06T17:35:51.075Z",
+ "commentsSince": "2026-12-06T19:17:59Z",
  "reactionCursor": null,
  "pendingForward": [],
- "lastChangeAt": "2026-12-06T19:08:11.283Z",
+ "lastChangeAt": "2026-12-06T19:20:08.103Z",
  "needFullRefetch": false,
- "lastDeployAt": "2026-12-06T19:11:44.793Z"
+ "lastDeployAt": "2026-12-06T19:20:08.112Z"
 }
