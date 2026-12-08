@@ -1,6 +1,6 @@
 {
  "version": 2,
- "lastJiraSyncAt": "2026-12-08T17:24:58.677Z",
+ "lastJiraSyncAt": "2026-12-08T21:19:38.719Z",
  "lastReconcileAt": "2026-12-08T05:44:54.820Z",
  "missing": "yUjGy2MNweHyhYeLFKF4kEZlGlnrCuOgzQ3D9ZFF",
  "fieldNames": {
@@ -24,7 +24,7 @@
  "commentsSince": "2026-12-06T19:17:59Z",
  "reactionCursor": null,
  "pendingForward": [],
- "lastChangeAt": "2026-12-06T23:30:37.803Z",
+ "lastChangeAt": "2026-12-08T21:19:46.030Z",
  "needFullRefetch": false,
- "lastDeployAt": "2026-12-06T23:30:37.814Z"
+ "lastDeployAt": "2026-12-08T21:19:46.039Z"
 }
