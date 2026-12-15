@@ -1,8 +1,8 @@
 {
  "version": 2,
- "lastJiraSyncAt": "2026-12-15T09:22:03.284Z",
- "lastReconcileAt": "2026-12-14T09:22:09.333Z",
- "missing": "rbZToEABH0yLdFSU5tqZsBMOqv1sOClyghtl49AA",
+ "lastJiraSyncAt": "2026-12-15T09:42:05.459Z",
+ "lastReconcileAt": "2026-12-15T09:42:05.013Z",
+ "missing": "2cs3tfkcYso0MQarUHP0Yvz-XXTY-T7c8mzFwv1y",
  "fieldNames": {
   "assignee": "Assignee",
   "labels": "Labels",
@@ -15,7 +15,7 @@
   "customfield_12157": "Idea short description",
   "customfield_12159": "Project start"
  },
- "fieldNamesAt": "2026-12-14T09:22:09.332Z",
+ "fieldNamesAt": "2026-12-15T09:42:05.012Z",
  "contentSig": "a63eca4c37b8cc11",
  "renderSig": "d60a1cbab1ced474",
  "ghIndexComplete": true,
@@ -26,5 +26,5 @@
  "pendingForward": [],
  "lastChangeAt": "2026-12-14T04:22:37.311Z",
  "needFullRefetch": false,
- "lastDeployAt": "2026-12-15T09:22:04.517Z"
+ "lastDeployAt": "2026-12-15T09:42:06.544Z"
 }
