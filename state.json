@@ -1,6 +1,6 @@
 {
  "version": 2,
- "lastJiraSyncAt": "2026-12-29T10:22:07.814Z",
+ "lastJiraSyncAt": "2026-12-29T10:42:22.191Z",
  "lastReconcileAt": "2026-12-28T12:22:29.800Z",
  "missing": "ToGRlYlV2qLv5yAesN-sOIzY31lMKrhku3VIXu63",
  "fieldNames": {
@@ -26,5 +26,5 @@
  "pendingForward": [],
  "lastChangeAt": "2026-12-14T04:22:37.311Z",
  "needFullRefetch": false,
- "lastDeployAt": "2026-12-29T10:22:08.950Z"
+ "lastDeployAt": "2026-12-29T10:42:23.413Z"
 }
